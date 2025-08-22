@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Editor Visual Argox - Sistema Intuitivo de Etiquetas</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      line-height: 1.6;
+      color: #333;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      min-height: 100vh;
+    }
+
+    /* Menu de Navegação */
+    .navbar {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      padding: 15px 0;
+      box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 20px;
+    }
+
+    .nav-brand {
+      color: #2c3e50;
+      font-size: 1.8rem;
+      font-weight: bold;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-menu {
+      display: flex;
+      gap: 20px;
+      list-style: none;
+    }
+
+    .nav-menu a {
+      color: #2c3e50;
+      text-decoration: none;
+      padding: 10px 20px;
+      border-radius: 25px;
+      transition: all 0.3s ease;
+      font-weight: 500;
+    }
+
+    .nav-menu a:hover {
+      background: #3498db;
+      color: white;
+      transform: translateY(-2px);
+    }
+
+    .nav-menu a.active {
+      background: #3498db;
+      color: white;
+    }
+
+    /* Menu Mobile */
+    .nav-toggle {
+      display: none;
+      background: none;
+      border: none;
+      color: #2c3e50;
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    @media (max-width: 768px) {
+      .nav-toggle {
+        display: block;
+      }
+
+      .nav-menu {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: rgba(255, 255, 255, 0.98);
+        backdrop-filter: blur(10px);
+        flex-direction: column;
+        padding: 20px;
+        transform: translateY(-100%);
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      }
+
+      .nav-menu.active {
+        transform: translateY(0);
+        opacity: 1;
+        visibility: visible;
+      }
+
+      .nav-menu a {
+        text-align: center;
+        margin: 5px 0;
+      }
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 20px auto;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+    }
+    
+    header {
+      background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+      color: white;
+      padding: 30px;
+      text-align: center;
+    }
+    
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+    
+    .subtitle {
+      font-size: 1.2rem;
+      opacity: 0.9;
+      margin-bottom: 20px;
+    }
+
+    .breadcrumb {
+      background: rgba(255,255,255,0.1);
+      padding: 10px 20px;
+      border-radius: 25px;
+      display: inline-block;
+      font-size: 0.9rem;
+    }
+
+    .main-content {
+      display: flex;
+      gap: 25px;
+      padding: 30px;
+      min-height: 700px;
+    }
+
+    .editor-section {
+      flex: 1;
+      min-width: 500px;
+    }
+
+    .preview-section {
+      flex: 1;
+      min-width: 450px;
+    }
+
+    .section-title {
+      font-size: 1.4rem;
+      color: #2c3e50;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 3px solid #3498db;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .info-panel {
+      background: linear-gradient(135deg, #e8f4fd 0%, #d1ecf1 100%);
+      border: 1px solid #bee5eb;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 25px;
+      font-size: 0.95rem;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+
+    .info-panel h4 {
+      color: #0c5460;
+      margin-bottom: 10px;
+      font-size: 1.1rem;
+    }
+
+    .info-panel ul {
+      margin-left: 20px;
+      color: #155724;
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 25px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 12px 24px;
+      background: #3498db;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 2px 10px rgba(52, 152, 219, 0.3);
+    }
+
+    button:hover {
+      background: #2980b9;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(52, 152, 219, 0.4);
+    }
+
+    button.success {
+      background: #27ae60;
+      box-shadow: 0 2px 10px rgba(39, 174, 96, 0.3);
+    }
+
+    button.success:hover {
+      background: #229954;
+      box-shadow: 0 4px 15px rgba(39, 174, 96, 0.4);
+    }
+
+    button.danger {
+      background: #e74c3c;
+      box-shadow: 0 2px 10px rgba(231, 76, 60, 0.3);
+    }
+
+    button.danger:hover {
+      background: #c0392b;
+      box-shadow: 0 4px 15px rgba(231, 76, 60, 0.4);
+    }
+
+    button.warning {
+      background: #f39c12;
+      box-shadow: 0 2px 10px rgba(243, 156, 18, 0.3);
+    }
+
+    button.warning:hover {
+      background: #e67e22;
+      box-shadow: 0 4px 15px rgba(243, 156, 18, 0.4);
+    }
+
+    button:disabled {
+      background: #95a5a6;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* Configurações */
+    .config-panel {
+      background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+      border: 1px solid #ffcc80;
+      border-radius: 12px;
+      padding: 25px;
+      margin-bottom: 25px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+
+    .config-title {
+      font-size: 1.2rem;
+      color: #e65100;
+      margin-bottom: 20px;
+      font-weight: 600;
+    }
+
+    .config-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 20px;
+    }
+
+    .config-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .config-item label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #bf360c;
+    }
+
+    .config-item input,
+    .config-item select {
+      padding: 10px 12px;
+      border: 2px solid #ffab91;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: all 0.3s ease;
+      background: white;
+    }
+
+    .config-item input:focus,
+    .config-item select:focus {
+      outline: none;
+      border-color: #ff5722;
+      box-shadow: 0 0 0 3px rgba(255, 87, 34, 0.1);
+    }
+
+    /* Editor Visual */
+    .visual-editor {
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      border: 2px solid #dee2e6;
+      border-radius: 15px;
+      padding: 25px;
+      margin-bottom: 25px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    }
+
+    .field-item {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+      padding: 12px;
+      background: #f8f9fa;
+      border-radius: 8px;
+      border: 1px solid #e9ecef;
+      transition: all 0.3s ease;
+    }
+
+    .field-item:hover {
+      background: #e9ecef;
+      transform: translateX(5px);
+    }
+
+    .field-item select,
+    .field-item input {
+      padding: 6px 10px;
+      border: 1px solid #ced4da;
+      border-radius: 6px;
+      font-size: 13px;
+      transition: all 0.3s ease;
+    }
+
+    .field-item input[type="text"] {
+      flex: 1;
+      font-family: 'Courier New', monospace;
+    }
+
+    .field-item input:focus,
+    .field-item select:focus {
+      outline: none;
+      border-color: #3498db;
+      box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.25);
+    }
+
+    .add-field-btn {
+      width: 100%;
+      background: #27ae60;
+      margin-top: 15px;
+      padding: 15px;
+      font-size: 15px;
+    }
+
+    .add-field-btn:hover {
+      background: #229954;
+    }
+
+    /* Editor de Código */
+    .code-editor {
+      display: none;
+    }
+
+    .code-editor textarea {
+      width: 100%;
+      height: 450px;
+      font-family: 'Courier New', monospace;
+      padding: 20px;
+      border: 2px solid #ced4da;
+      border-radius: 12px;
+      resize: vertical;
+      font-size: 14px;
+      line-height: 1.5;
+      background: #f8f9fa;
+      transition: all 0.3s ease;
+    }
+
+    .code-editor textarea:focus {
+      outline: none;
+      border-color: #3498db;
+      box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.25);
+      background: white;
+    }
+
+    /* Preview */
+    .preview-area {
+      background: white;
+      border: 3px solid #333;
+      border-radius: 12px;
+      min-height: 450px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+
+    .preview-canvas {
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 8px;
+    }
+
+    .preview-placeholder {
+      color: #6c757d;
+      font-style: italic;
+      text-align: center;
+      font-size: 1.1rem;
+    }
+
+    .preview-info {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(0,0,0,0.7);
+      color: white;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-family: monospace;
+    }
+
+    /* Estatísticas */
+    .stats-panel {
+      background: linear-gradient(135deg, #e8f5e8 0%, #c8e6c9 100%);
+      border: 1px solid #a5d6a7;
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 15px;
+    }
+
+    .stat-item {
+      text-align: center;
+      padding: 15px;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #2e7d32;
+    }
+
+    .stat-label {
+      font-size: 0.9rem;
+      color: #4caf50;
+      margin-top: 5px;
+    }
+
+    /* Notificação */
+    .notification {
+      position: fixed;
+      top: 90px;
+      right: 20px;
+      background: #27ae60;
+      color: white;
+      padding: 15px 25px;
+      border-radius: 10px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+      z-index: 1001;
+      opacity: 0;
+      transform: translateX(100%);
+      transition: all 0.3s ease;
+      font-weight: 500;
+    }
+
+    .notification.show {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .notification.error {
+      background: #e74c3c;
+    }
+
+    .notification.warning {
+      background: #f39c12;
+    }
+
+    /* Loading Spinner */
+    .spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255,255,255,.3);
+      border-radius: 50%;
+      border-top-color: #fff;
+      animation: spin 1s ease-in-out infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Responsivo */
+    @media (max-width: 1024px) {
+      .main-content {
+        flex-direction: column;
+        padding: 20px;
+      }
+
+      .editor-section,
+      .preview-section {
+        min-width: unset;
+      }
+
+      .config-grid {
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      }
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        margin: 10px;
+        border-radius: 15px;
+      }
+
+      .main-content {
+        padding: 15px;
+      }
+
+      h1 {
+        font-size: 2rem;
+      }
+
+      .field-item {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+
+      .controls {
+        justify-content: center;
+      }
+
+      button {
+        flex: 1;
+        min-width: 120px;
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    /* Animações */
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .field-item {
+      animation: slideIn 0.3s ease;
+    }
+
+    /* Tooltips */
+    .tooltip {
+      position: relative;
+      cursor: help;
+    }
+
+    .tooltip::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      bottom: 125%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #333;
+      color: white;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      white-space: nowrap;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+      z-index: 1000;
+    }
+
+    .tooltip:hover::after {
+      opacity: 1;
+      visibility: visible;
+    }
+  </style>
+</head>
+<body>
+  <!-- Menu de Navegação -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="index-final.html" class="nav-brand">🏷️ Editor de Etiquetas</a>
+      <button class="nav-toggle" onclick="toggleMenu()">☰</button>
+      <ul class="nav-menu" id="navMenu">
+        <li><a href="index-final.html">🏠 Início</a></li>
+        <li><a href="editor-argox-avancado-final.html">⚙️ Argox Avançado</a></li>
+        <li><a href="editor-argox-visual-melhorado.html" class="active">👁️ Argox Visual</a></li>
+        <li><a href="editor-zebra-zpl.html">🦓 Zebra ZPL</a></li>
+        <li><a href="editor-zebra-epl.html">📄 Zebra EPL</a></li>
+        <li><a href="editor-elgin-bplb.html">⚡ Elgin BPLB</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="container">
+    <header>
+      <h1>👁️ Editor Visual Argox</h1>
+      <p class="subtitle">Interface intuitiva para criação de etiquetas com preview em tempo real</p>
+      <div class="breadcrumb">
+        Argox › PPLA › Editor Visual › Interface Intuitiva
+      </div>
+    </header>
+
+    <div class="main-content">
+      <!-- Seção do Editor -->
+      <div class="editor-section">
+        <h2 class="section-title">
+          <span>👁️</span> Editor Visual
+        </h2>
+
+        <div class="info-panel">
+          <h4>💡 Dicas do Editor Visual</h4>
+          <ul>
+            <li><strong>Interface Intuitiva:</strong> Adicione e edite campos visualmente</li>
+            <li><strong>Preview em Tempo Real:</strong> Visualize as alterações instantaneamente</li>
+            <li><strong>Fácil Edição:</strong> Modifique textos e posições diretamente</li>
+            <li><strong>Suporte Completo:</strong> Textos e códigos de barras integrados</li>
+          </ul>
+        </div>
+
+        <!-- Configurações Globais -->
+        <div class="config-panel">
+          <div class="config-title">🔧 Configurações da Etiqueta</div>
+          <div class="config-grid">
+            <div class="config-item">
+              <label>Largura (mm)</label>
+              <input type="number" id="labelWidth" value="100" min="10" max="200" onchange="updatePreview()">
+            </div>
+            <div class="config-item">
+              <label>Altura (mm)</label>
+              <input type="number" id="labelHeight" value="60" min="10" max="200" onchange="updatePreview()">
+            </div>
+            <div class="config-item">
+              <label>DPI</label>
+              <select id="dpi" onchange="updatePreview()">
+                <option value="203">203 DPI</option>
+                <option value="300" selected>300 DPI</option>
+                <option value="600">600 DPI</option>
+              </select>
+            </div>
+            <div class="config-item">
+              <label>Velocidade</label>
+              <select id="speed">
+                <option value="2">2 pol/seg</option>
+                <option value="3" selected>3 pol/seg</option>
+                <option value="4">4 pol/seg</option>
+                <option value="5">5 pol/seg</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button id="toggleEditor" onclick="toggleEditorMode()" class="tooltip" data-tooltip="Alternar entre visual e código">
+            📝 Alternar para Código
+          </button>
+          <button onclick="generateCode()" class="warning tooltip" data-tooltip="Gerar código PPLA">
+            🔄 Gerar Código
+          </button>
+          <button onclick="copyCode()" class="success tooltip" data-tooltip="Copiar para área de transferência">
+            📋 Copiar Código
+          </button>
+          <button onclick="clearAll()" class="danger tooltip" data-tooltip="Limpar todos os campos">
+            🗑️ Limpar Tudo
+          </button>
+          <button onclick="addField()" class="success tooltip" data-tooltip="Adicionar novo campo">
+            ➕ Adicionar Campo
+          </button>
+        </div>
+
+        <!-- Editor Visual -->
+        <div class="visual-editor" id="visualEditor">
+          <h3 style="margin-bottom: 20px; color: #2c3e50; display: flex; align-items: center; gap: 10px;">
+            <span>📋</span> Campos da Etiqueta
+          </h3>
+          <div id="fieldsContainer">
+            <!-- Campos serão gerados dinamicamente -->
+          </div>
+          <button class="add-field-btn" onclick="addField()">
+            ➕ Adicionar Novo Campo
+          </button>
+        </div>
+
+        <!-- Editor de Código -->
+        <div class="code-editor" id="codeEditor">
+          <h3 style="margin-bottom: 20px; color: #2c3e50; display: flex; align-items: center; gap: 10px;">
+            <span>📝</span> Editor de Código PPLA
+          </h3>
+          <textarea id="codeTextarea" placeholder="O código PPLA será gerado aqui...
+
+Exemplo:
+STX
+{D0450,0850,0350|}
+{C|}
+{U2|}
+{S2|}
+{R|}
+{XS;I,0050,0002M;SHello World|}
+{XS;I,0050,0050M;SPPLA Code|}
+{XB;I,0050,0100,0,1,03,0;123456789|}
+{R|}
+ETX"></textarea>
+        </div>
+
+        <!-- Estatísticas -->
+        <div class="stats-panel">
+          <h4 style="margin-bottom: 15px; color: #2e7d32; font-size: 1.1rem;">📊 Estatísticas do Layout</h4>
+          <div class="stats-grid">
+            <div class="stat-item">
+              <div class="stat-value" id="totalFields">0</div>
+              <div class="stat-label">Campos Totais</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value" id="textFields">0</div>
+              <div class="stat-label">Campos Texto</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value" id="barcodeFields">0</div>
+              <div class="stat-label">Códigos Barras</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value" id="codeLines">0</div>
+              <div class="stat-label">Linhas Código</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Seção do Preview -->
+      <div class="preview-section">
+        <h2 class="section-title">
+          <span>👁️</span> Preview da Etiqueta
+        </h2>
+        
+        <div class="controls">
+          <button onclick="updatePreview()" class="tooltip" data-tooltip="Atualizar visualização">
+            🔄 Atualizar Preview
+          </button>
+          <button onclick="exportImage()" class="warning tooltip" data-tooltip="Salvar como PNG">
+            💾 Exportar PNG
+          </button>
+          <button onclick="printPreview()" class="tooltip" data-tooltip="Visualizar impressão">
+            🖨️ Visualizar Impressão
+          </button>
+        </div>
+
+        <div class="preview-area" id="previewArea">
+          <canvas id="previewCanvas" class="preview-canvas"></canvas>
+          <div class="preview-placeholder" id="previewPlaceholder">
+            <div>🖼️</div>
+            <div>Preview será exibido aqui</div>
+            <div style="font-size: 0.9rem; margin-top: 10px;">Adicione campos e clique em "Gerar Código"</div>
+          </div>
+          <div class="preview-info" id="previewInfo" style="display: none;">
+            Canvas: 0x0px
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notificação -->
+  <div id="notification" class="notification">
+    Código copiado para a área de transferência!
+  </div>
+
+  <!-- JsBarcode para códigos de barras -->
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+
+  <script>
+    let editorMode = 'visual'; // 'visual' ou 'code'
+    let fields = [
+      { type: 'text', x: 50, y: 50, content: 'Produto:', font: 'M', size: '1' },
+      { type: 'text', x: 50, y: 100, content: 'Código:', font: 'M', size: '1' },
+      { type: 'barcode', x: 50, y: 150, content: '1234567890', barcodeType: '1', width: '03', height: '0' }
+    ];
+
+    // Toggle do menu mobile
+    function toggleMenu() {
+      const navMenu = document.getElementById('navMenu');
+      navMenu.classList.toggle('active');
+    }
+
+    // Fecha o menu mobile quando clica em um link
+    document.querySelectorAll('.nav-menu a').forEach(link => {
+      link.addEventListener('click', () => {
+        document.getElementById('navMenu').classList.remove('active');
+      });
+    });
+
+    // Inicialização
+    window.addEventListener('load', function() {
+      renderFields();
+      generateCode();
+      updatePreview();
+      updateStats();
+    });
+
+    // Alterna entre editor visual e código
+    function toggleEditorMode() {
+      const visualEditor = document.getElementById('visualEditor');
+      const codeEditor = document.getElementById('codeEditor');
+      const toggleBtn = document.getElementById('toggleEditor');
+
+      if (editorMode === 'visual') {
+        // Muda para modo código
+        visualEditor.style.display = 'none';
+        codeEditor.style.display = 'block';
+        toggleBtn.innerHTML = '👁️ Alternar para Visual';
+        editorMode = 'code';
+        generateCode(); // Sincroniza o código
+      } else {
+        // Muda para modo visual
+        codeEditor.style.display = 'none';
+        visualEditor.style.display = 'block';
+        toggleBtn.innerHTML = '📝 Alternar para Código';
+        editorMode = 'visual';
+      }
+    }
+
+    // Renderiza os campos
+    function renderFields() {
+      const container = document.getElementById('fieldsContainer');
+      container.innerHTML = '';
+
+      fields.forEach((field, index) => {
+        const fieldDiv = document.createElement('div');
+        fieldDiv.className = 'field-item';
+
+        if (field.type === 'text') {
+          fieldDiv.innerHTML = `
+            <select onchange="updateField(${index}, 'type', this.value)" style="width: 80px;">
+              <option value="text" selected>Texto</option>
+              <option value="barcode">Código</option>
+            </select>
+            <input type="number" value="${field.x}" placeholder="X" style="width: 50px;" onchange="updateField(${index}, 'x', this.value)" min="0" max="9999">
+            <input type="number" value="${field.y}" placeholder="Y" style="width: 50px;" onchange="updateField(${index}, 'y', this.value)" min="0" max="9999">
+            <input type="text" value="${field.content}" placeholder="Conteúdo" onchange="updateField(${index}, 'content', this.value)" maxlength="100">
+            <select style="width: 60px;" onchange="updateField(${index}, 'font', this.value)">
+              <option value="S" ${field.font === 'S' ? 'selected' : ''}>S</option>
+              <option value="M" ${field.font === 'M' ? 'selected' : ''}>M</option>
+              <option value="L" ${field.font === 'L' ? 'selected' : ''}>L</option>
+            </select>
+            <select style="width: 60px;" onchange="updateField(${index}, 'size', this.value)">
+              <option value="1" ${field.size === '1' ? 'selected' : ''}>1x</option>
+              <option value="2" ${field.size === '2' ? 'selected' : ''}>2x</option>
+              <option value="3" ${field.size === '3' ? 'selected' : ''}>3x</option>
+            </select>
+            <button class="danger" onclick="removeField(${index})" style="padding: 4px 8px; font-size: 12px;">
+              🗑️
+            </button>
+          `;
+        } else {
+          fieldDiv.innerHTML = `
+            <select onchange="updateField(${index}, 'type', this.value)" style="width: 80px;">
+              <option value="text">Texto</option>
+              <option value="barcode" selected>Código</option>
+            </select>
+            <input type="number" value="${field.x}" placeholder="X" style="width: 50px;" onchange="updateField(${index}, 'x', this.value)" min="0" max="9999">
+            <input type="number" value="${field.y}" placeholder="Y" style="width: 50px;" onchange="updateField(${index}, 'y', this.value)" min="0" max="9999">
+            <input type="text" value="${field.content}" placeholder="Código" onchange="updateField(${index}, 'content', this.value)" maxlength="100">
+            <select style="width: 60px;" onchange="updateField(${index}, 'barcodeType', this.value)">
+              <option value="1" ${field.barcodeType === '1' ? 'selected' : ''}>128</option>
+              <option value="3" ${field.barcodeType === '3' ? 'selected' : ''}>39</option>
+              <option value="E" ${field.barcodeType === 'E' ? 'selected' : ''}>EAN</option>
+            </select>
+            <input type="text" value="${field.width}" placeholder="Largura" style="width: 50px;" onchange="updateField(${index}, 'width', this.value)" maxlength="2">
+            <button class="danger" onclick="removeField(${index})" style="padding: 4px 8px; font-size: 12px;">
+              🗑️
+            </button>
+          `;
+        }
+
+        container.appendChild(fieldDiv);
+      });
+    }
+
+    // Valida se um valor está dentro dos limites permitidos
+    function validateValue(value, min, max) {
+      const numValue = parseInt(value);
+      if (isNaN(numValue)) return min;
+      return Math.min(Math.max(numValue, min), max);
+    }
+
+    // Atualiza um campo
+    function updateField(index, property, value) {
+      if (property === 'type' && value !== fields[index].type) {
+        // Mudança de tipo, recria o campo
+        const currentField = fields[index];
+        if (value === 'text') {
+          fields[index] = { 
+            type: 'text', 
+            x: currentField.x, 
+            y: currentField.y, 
+            content: 'Novo texto', 
+            font: 'M', 
+            size: '1' 
+          };
+        } else {
+          fields[index] = { 
+            type: 'barcode', 
+            x: currentField.x, 
+            y: currentField.y, 
+            content: '123456789', 
+            barcodeType: '1', 
+            width: '03', 
+            height: '0' 
+          };
+        }
+        renderFields();
+      } else {
+        // Validação de valores numéricos
+        if (property === 'x' || property === 'y') {
+          value = validateValue(value, 0, 9999);
+        } else if (property === 'width') {
+          value = validateValue(value, 1, 99).toString().padStart(2, '0');
+        }
+        
+        fields[index][property] = isNaN(value) ? value : parseInt(value);
+      }
+      generateCode();
+      updatePreview();
+      updateStats();
+    }
+
+    // Remove um campo
+    function removeField(index) {
+      if (fields.length > 1) {
+        fields.splice(index, 1);
+        renderFields();
+        generateCode();
+        updatePreview();
+        updateStats();
+      } else {
+        showNotification('Não é possível remover o último campo', 'warning');
+      }
+    }
+
+    // Adiciona novo campo
+    function addField() {
+      const lastField = fields[fields.length - 1];
+      const newY = lastField ? lastField.y + 50 : 50;
+
+      fields.push({ 
+        type: 'text', 
+        x: 50, 
+        y: newY, 
+        content: 'Novo campo', 
+        font: 'M', 
+        size: '1' 
+      });
+      renderFields();
+      generateCode();
+      updatePreview();
+      updateStats();
+    }
+
+    // Gera código PPLA
+    function generateCode() {
+      const width = document.getElementById('labelWidth').value;
+      const height = document.getElementById('labelHeight').value;
+      const speed = document.getElementById('speed').value;
+      const dpi = document.getElementById('dpi').value;
+
+      let code = 'STX\n';
+      code += `{D${String(width * 10).padStart(4, '0')},${String(height * 10).padStart(4, '0')},${String(height * 10).padStart(4, '0')}|}\n`;
+      code += '{C|}\n';
+      code += `{U${speed}|}\n`;
+      code += '{S2|}\n';
+      code += '{R|}\n';
+
+      fields.forEach(field => {
+        if (field.type === 'text') {
+          code += `{XS;I,${String(field.x).padStart(4, '0')},${String(field.y).padStart(4, '0')}${field.size}${field.font};S${field.content}|}\n`;
+        } else {
+          code += `{XB;I,${String(field.x).padStart(4, '0')},${String(field.y).padStart(4, '0')},0,${field.barcodeType},${field.width},${field.height};${field.content}|}\n`;
+        }
+      });
+
+      code += '{R|}\n';
+      code += 'ETX';
+
+      document.getElementById('codeTextarea').value = code;
+      return code;
+    }
+
+    // Atualiza preview
+    function updatePreview() {
+      const canvas = document.getElementById('previewCanvas');
+      const ctx = canvas.getContext('2d');
+      const placeholder = document.getElementById('previewPlaceholder');
+      const previewInfo = document.getElementById('previewInfo');
+      
+      const width = document.getElementById('labelWidth').value;
+      const height = document.getElementById('labelHeight').value;
+      const dpi = document.getElementById('dpi').value;
+
+      // Configura canvas (escala para visualização)
+      const scale = 3; // Fator de escala para melhor visualização
+      const canvasWidth = (width * scale);
+      const canvasHeight = (height * scale);
+      
+      canvas.width = canvasWidth;
+      canvas.height = canvasHeight;
+      canvas.style.display = 'block';
+      placeholder.style.display = 'none';
+      previewInfo.style.display = 'block';
+
+      // Limpa canvas
+      ctx.fillStyle = 'white';
+      ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+      ctx.fillStyle = 'black';
+
+      // Renderiza campos
+      fields.forEach(field => {
+        const x = (field.x / 10) * scale; // Converte de décimos de mm para pixels
+        const y = (field.y / 10) * scale;
+
+        if (field.type === 'text') {
+          const fontSize = 12 + (parseInt(field.size) - 1) * 4;
+          ctx.font = `${fontSize}px Arial`;
+          ctx.fillText(field.content, x, y + fontSize);
+        } else {
+          // Renderiza código de barras
+          try {
+            const barcodeCanvas = document.createElement('canvas');
+            let format = 'CODE128';
+            if (field.barcodeType === '3') format = 'CODE39';
+            else if (field.barcodeType === 'E') format = 'EAN13';
+            
+            JsBarcode(barcodeCanvas, field.content, {
+              format: format,
+              fontSize: 10,
+              height: 60,
+              margin: 1,
+              displayValue: true
+            });
+            ctx.drawImage(barcodeCanvas, x, y);
+          } catch (e) {
+            ctx.font = '12px Arial';
+            ctx.fillText(field.content, x, y + 12);
+          }
+        }
+      });
+
+      // Atualiza info
+      previewInfo.textContent = `Canvas: ${canvasWidth}x${canvasHeight}px (${width}×${height}mm @ ${dpi} DPI)`;
+    }
+
+    // Atualiza estatísticas
+    function updateStats() {
+      let totalFields = 0;
+      let textFields = 0;
+      let barcodeFields = 0;
+
+      fields.forEach(field => {
+        totalFields++;
+        if (field.type === 'text') {
+          textFields++;
+        } else {
+          barcodeFields++;
+        }
+      });
+
+      const codeLines = document.getElementById('codeTextarea').value.split('\n').length;
+
+      document.getElementById('totalFields').textContent = totalFields;
+      document.getElementById('textFields').textContent = textFields;
+      document.getElementById('barcodeFields').textContent = barcodeFields;
+      document.getElementById('codeLines').textContent = codeLines;
+    }
+
+    // Copia código PPLA
+    async function copyCode() {
+      const code = generateCode();
+      const copyBtn = document.querySelector('button[onclick="copyCode()"]');
+      const originalText = copyBtn.innerHTML;
+      
+      // Mostrar indicador de carregamento
+      copyBtn.innerHTML = '<span class="spinner"></span> Copiando...';
+      copyBtn.disabled = true;
+      
+      try {
+        await navigator.clipboard.writeText(code);
+        showNotification('Código PPLA copiado para a área de transferência!', 'success');
+      } catch (err) {
+        // Fallback
+        const textArea = document.createElement('textarea');
+        textArea.value = code;
+        document.body.appendChild(textArea);
+        textArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textArea);
+        showNotification('Código PPLA copiado!', 'success');
+      } finally {
+        // Restaurar botão após 1 segundo
+        setTimeout(() => {
+          copyBtn.innerHTML = originalText;
+          copyBtn.disabled = false;
+        }, 1000);
+      }
+    }
+
+    // Limpa todos os campos
+    function clearAll() {
+      if (confirm('⚠️ Deseja limpar todos os campos? Esta ação não pode ser desfeita.')) {
+        fields = [
+          { type: 'text', x: 50, y: 50, content: 'Novo campo', font: 'M', size: '1' }
+        ];
+        renderFields();
+        generateCode();
+        updatePreview();
+        updateStats();
+        showNotification('Todos os campos foram limpos!', 'success');
+      }
+    }
+
+    // Exporta imagem
+    function exportImage() {
+      const canvas = document.getElementById('previewCanvas');
+      const link = document.createElement('a');
+      const timestamp = new Date().toISOString().slice(0, 19).replace(/:/g, '-');
+      link.download = `etiqueta_argox_visual_${timestamp}.png`;
+      link.href = canvas.toDataURL('image/png', 1.0);
+      link.click();
+      showNotification('Imagem exportada com sucesso!', 'success');
+    }
+
+    // Visualizar impressão
+    function printPreview() {
+      const canvas = document.getElementById('previewCanvas');
+      const printWindow = window.open('', '_blank');
+      printWindow.document.write(`
+        <html>
+          <head>
+            <title>Preview de Impressão - Etiqueta Argox</title>
+            <style>
+              body { margin: 0; padding: 20px; text-align: center; }
+              img { max-width: 100%; height: auto; border: 1px solid #ccc; }
+              .info { margin: 20px 0; font-family: Arial, sans-serif; }
+            </style>
+          </head>
+          <body>
+            <div class="info">
+              <h2>Preview de Impressão - Etiqueta Argox</h2>
+              <p>Dimensões: ${document.getElementById('labelWidth').value}mm × ${document.getElementById('labelHeight').value}mm</p>
+              <p>DPI: ${document.getElementById('dpi').value}</p>
+            </div>
+            <img src="${canvas.toDataURL()}" alt="Preview da Etiqueta">
+          </body>
+        </html>
+      `);
+      printWindow.document.close();
+      showNotification('Janela de impressão aberta!', 'success');
+    }
+
+    // Mostra notificação
+    function showNotification(message, type = 'success') {
+      const notification = document.getElementById('notification');
+      notification.textContent = message;
+      notification.className = `notification ${type}`;
+      notification.classList.add('show');
+      
+      setTimeout(() => {
+        notification.classList.remove('show');
+      }, 3000);
+    }
+
+    // Atalhos do teclado
+    document.addEventListener('keydown', function(e) {
+      if (e.ctrlKey) {
+        switch(e.key) {
+          case 's':
+            e.preventDefault();
+            exportImage();
+            break;
+          case 'c':
+            if (e.shiftKey) {
+              e.preventDefault();
+              copyCode();
+            }
+            break;
+          case 'g':
+            e.preventDefault();
+            generateCode();
+            updatePreview();
+            break;
+          case 'n':
+            e.preventDefault();
+            addField();
+            break;
+        }
+      }
+    });
+
+    // Melhorias de acessibilidade
+    document.addEventListener('DOMContentLoaded', function() {
+      // Adiciona labels para melhor acessibilidade
+      const inputs = document.querySelectorAll('input, select');
+      inputs.forEach(input => {
+        if (!input.id) return;
+        
+        const label = document.querySelector(`label[for="${input.id}"]`);
+        if (label) {
+          input.setAttribute('aria-labelledby', label.id);
+        }
+      });
+
+      // Adiciona foco visual melhorado
+      document.addEventListener('keyup', function(e) {
+        if (e.key === 'Tab') {
+          document.documentElement.classList.add('keyboard-nav');
+        }
+      });
+
+      document.addEventListener('mousedown', function() {
+        document.documentElement.classList.remove('keyboard-nav');
+      });
+    });
+  </script>
+</body>
+</html>

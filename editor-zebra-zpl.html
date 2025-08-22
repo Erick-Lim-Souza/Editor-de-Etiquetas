@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Editor ZPL - Impressoras Zebra</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      line-height: 1.6;
+      color: #333;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      min-height: 100vh;
+    }
+
+    /* Menu de Navegação */
+    .navbar {
+      background: #2c3e50;
+      padding: 15px 0;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 20px;
+    }
+
+    .nav-brand {
+      color: #ecf0f1;
+      font-size: 1.5rem;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    .nav-menu {
+      display: flex;
+      gap: 20px;
+      list-style: none;
+    }
+
+    .nav-menu a {
+      color: #ecf0f1;
+      text-decoration: none;
+      padding: 8px 16px;
+      border-radius: 5px;
+      transition: background 0.3s ease;
+    }
+
+    .nav-menu a:hover {
+      background: #34495e;
+    }
+
+    .nav-menu a.active {
+      background: #3498db;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 20px auto;
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+    }
+    
+    header {
+      background: linear-gradient(135deg, #000000 0%, #434343 100%);
+      color: white;
+      padding: 25px;
+      text-align: center;
+    }
+    
+    h1 {
+      font-size: 2.2rem;
+      margin-bottom: 10px;
+    }
+    
+    .subtitle {
+      font-size: 1.1rem;
+      opacity: 0.9;
+    }
+
+    .main-content {
+      display: flex;
+      gap: 20px;
+      padding: 20px;
+      min-height: 600px;
+    }
+
+    .editor-section {
+      flex: 1;
+      min-width: 450px;
+    }
+
+    .preview-section {
+      flex: 1;
+      min-width: 400px;
+    }
+
+    .section-title {
+      font-size: 1.3rem;
+      color: #2c3e50;
+      margin-bottom: 15px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #3498db;
+    }
+
+    .info-panel {
+      background: #e8f4fd;
+      border: 1px solid #bee5eb;
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 10px 20px;
+      background: #3498db;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button:hover {
+      background: #2980b9;
+      transform: translateY(-2px);
+    }
+
+    button.success {
+      background: #27ae60;
+    }
+
+    button.success:hover {
+      background: #229954;
+    }
+
+    button.danger {
+      background: #e74c3c;
+    }
+
+    button.danger:hover {
+      background: #c0392b;
+    }
+
+    button.warning {
+      background: #f39c12;
+    }
+
+    button.warning:hover {
+      background: #e67e22;
+    }
+
+    /* Editor Visual */
+    .visual-editor {
+      background: #f8f9fa;
+      border: 1px solid #dee2e6;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .field-item {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 15px;
+      padding: 12px;
+      background: white;
+      border-radius: 5px;
+      border: 1px solid #e9ecef;
+    }
+
+    .field-item select,
+    .field-item input {
+      padding: 6px 10px;
+      border: 1px solid #ced4da;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+
+    .field-item input[type="text"] {
+      flex: 1;
+      font-family: 'Courier New', monospace;
+    }
+
+    .field-item input:focus,
+    .field-item select:focus {
+      outline: none;
+      border-color: #3498db;
+      box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.25);
+    }
+
+    .field-coords {
+      font-size: 11px;
+      color: #6c757d;
+      min-width: 80px;
+      text-align: center;
+    }
+
+    .add-field-btn {
+      width: 100%;
+      background: #27ae60;
+      margin-top: 15px;
+    }
+
+    .add-field-btn:hover {
+      background: #229954;
+    }
+
+    /* Editor de Código */
+    .code-editor {
+      display: none;
+    }
+
+    .code-editor textarea {
+      width: 100%;
+      height: 400px;
+      font-family: 'Courier New', monospace;
+      padding: 15px;
+      border: 1px solid #ced4da;
+      border-radius: 8px;
+      resize: vertical;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .code-editor textarea:focus {
+      outline: none;
+      border-color: #3498db;
+      box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.25);
+    }
+
+    /* Preview */
+    .preview-area {
+      background: white;
+      border: 2px solid #333;
+      border-radius: 8px;
+      min-height: 400px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .preview-canvas {
+      max-width: 100%;
+      max-height: 100%;
+    }
+
+    .preview-placeholder {
+      color: #6c757d;
+      font-style: italic;
+    }
+
+    /* Configurações */
+    .config-panel {
+      background: #fff3e0;
+      border: 1px solid #ffcc80;
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 20px;
+    }
+
+    .config-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 15px;
+    }
+
+    .config-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .config-item label {
+      font-size: 12px;
+      font-weight: bold;
+      color: #555;
+    }
+
+    .config-item input,
+    .config-item select {
+      padding: 6px 8px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+
+    /* Notificação */
+    .notification {
+      position: fixed;
+      top: 80px;
+      right: 20px;
+      background: #27ae60;
+      color: white;
+      padding: 15px 25px;
+      border-radius: 8px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+      z-index: 1001;
+      opacity: 0;
+      transform: translateX(100%);
+      transition: all 0.3s ease;
+    }
+
+    .notification.show {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    /* Responsivo */
+    @media (max-width: 768px) {
+      .main-content {
+        flex-direction: column;
+        padding: 15px;
+      }
+
+      .editor-section,
+      .preview-section {
+        min-width: unset;
+      }
+
+      .field-item {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+
+      .field-coords {
+        text-align: left;
+        min-width: unset;
+      }
+
+      .config-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Menu de Navegação -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="index-melhorado.html" class="nav-brand">🏷️ Editor de Etiquetas</a>
+      <ul class="nav-menu">
+        <li><a href="index-melhorado.html">🏠 Início</a></li>
+        <li><a href="editor-argox-avancado-melhorado.html">⚙️ Argox Avançado</a></li>
+        <li><a href="editor-argox-visual-melhorado.html">👁️ Argox Visual</a></li>
+        <li><a href="editor-zebra-zpl.html" class="active">🦓 Zebra ZPL</a></li>
+        <li><a href="editor-zebra-epl.html">📄 Zebra EPL</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="container">
+    <header>
+      <h1>Editor ZPL - Impressoras Zebra</h1>
+      <p class="subtitle">Zebra Programming Language II - Editor visual e de código para etiquetas</p>
+    </header>
+
+    <div class="main-content">
+      <!-- Seção do Editor -->
+      <div class="editor-section">
+        <h2 class="section-title">Editor ZPL</h2>
+
+        <div class="info-panel">
+          <strong>ZPL II (Zebra Programming Language):</strong><br>
+          • Comandos iniciam com ^ (circunflexo) ou ~ (til)<br>
+          • ^XA inicia formato, ^XZ finaliza formato<br>
+          • ^FO define posição (X,Y em pontos)<br>
+          • ^FD define dados do campo, ^FS finaliza campo<br>
+          • Coordenadas em pontos: 8 pontos/mm (203 DPI)
+        </div>
+
+        <!-- Configurações -->
+        <div class="config-panel">
+          <h3 style="margin-bottom: 15px; color: #2c3e50;">Configurações da Etiqueta</h3>
+          <div class="config-grid">
+            <div class="config-item">
+              <label>Largura (mm)</label>
+              <input type="number" id="labelWidth" value="50" min="10" max="200" onchange="updatePreview()">
+            </div>
+            <div class="config-item">
+              <label>Altura (mm)</label>
+              <input type="number" id="labelHeight" value="30" min="10" max="200" onchange="updatePreview()">
+            </div>
+            <div class="config-item">
+              <label>DPI</label>
+              <select id="dpi" onchange="updatePreview()">
+                <option value="203">203 DPI (8 pts/mm)</option>
+                <option value="300">300 DPI (12 pts/mm)</option>
+                <option value="600">600 DPI (24 pts/mm)</option>
+              </select>
+            </div>
+            <div class="config-item">
+              <label>Velocidade</label>
+              <select id="printSpeed">
+                <option value="2">2 pol/seg</option>
+                <option value="3" selected>3 pol/seg</option>
+                <option value="4">4 pol/seg</option>
+                <option value="5">5 pol/seg</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button id="toggleEditor" onclick="toggleEditorMode()">📝 Alternar para Código</button>
+          <button onclick="addField()" class="success">➕ Adicionar Campo</button>
+          <button onclick="generateZPL()" class="warning">🔄 Gerar ZPL</button>
+          <button onclick="copyCode()" class="success">📋 Copiar Código</button>
+          <button onclick="clearAll()" class="danger">🗑️ Limpar</button>
+        </div>
+
+        <!-- Editor Visual -->
+        <div class="visual-editor" id="visualEditor">
+          <h3 style="margin-bottom: 15px; color: #2c3e50;">Campos da Etiqueta</h3>
+          <div id="fieldsContainer">
+            <!-- Campos serão adicionados dinamicamente -->
+          </div>
+          <button class="add-field-btn" onclick="addField()">➕ Adicionar Novo Campo</button>
+        </div>
+
+        <!-- Editor de Código -->
+        <div class="code-editor" id="codeEditor">
+          <h3 style="margin-bottom: 15px; color: #2c3e50;">Código ZPL</h3>
+          <textarea id="zplCode" placeholder="O código ZPL será gerado aqui...
+
+Exemplo:
+^XA
+^FO50,50^FDTexto de exemplo^FS
+^FO50,100^BY2^BCN,100,Y,N,N^FD123456789^FS
+^XZ"></textarea>
+        </div>
+      </div>
+
+      <!-- Seção do Preview -->
+      <div class="preview-section">
+        <h2 class="section-title">Preview da Etiqueta</h2>
+        
+        <div class="controls">
+          <button onclick="updatePreview()">🔄 Atualizar Preview</button>
+          <button onclick="exportImage()" class="warning">💾 Exportar PNG</button>
+        </div>
+
+        <div class="preview-area" id="previewArea">
+          <canvas id="previewCanvas" class="preview-canvas"></canvas>
+          <div class="preview-placeholder" id="previewPlaceholder">
+            Preview será exibido aqui após gerar o ZPL
+          </div>
+        </div>
+
+        <div style="margin-top: 15px; font-size: 14px; color: #666; text-align: center;">
+          <span id="canvasInfo">Canvas: aguardando configuração</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notificação -->
+  <div id="notification" class="notification">
+    Código copiado para a área de transferência!
+  </div>
+
+  <!-- JsBarcode para códigos de barras -->
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+
+  <script>
+    let editorMode = 'visual'; // 'visual' ou 'code'
+    let fields = [
+      { type: 'text', x: 50, y: 50, content: 'Exemplo de Texto', font: 'A', size: 'N' },
+      { type: 'barcode', x: 50, y: 100, content: '123456789', barcodeType: 'BCN', height: 100 }
+    ];
+
+    // Inicialização
+    window.addEventListener('load', function() {
+      renderFields();
+      generateZPL();
+      updatePreview();
+    });
+
+    // Alterna entre editor visual e código
+    function toggleEditorMode() {
+      const visualEditor = document.getElementById('visualEditor');
+      const codeEditor = document.getElementById('codeEditor');
+      const toggleBtn = document.getElementById('toggleEditor');
+
+      if (editorMode === 'visual') {
+        // Muda para modo código
+        visualEditor.style.display = 'none';
+        codeEditor.style.display = 'block';
+        toggleBtn.textContent = '👁️ Alternar para Visual';
+        editorMode = 'code';
+        generateZPL(); // Sincroniza o código
+      } else {
+        // Muda para modo visual
+        codeEditor.style.display = 'none';
+        visualEditor.style.display = 'block';
+        toggleBtn.textContent = '📝 Alternar para Código';
+        editorMode = 'visual';
+        parseZPLToFields(); // Tenta parsear o código para campos
+      }
+    }
+
+    // Renderiza os campos no editor visual
+    function renderFields() {
+      const container = document.getElementById('fieldsContainer');
+      container.innerHTML = '';
+
+      fields.forEach((field, index) => {
+        const fieldDiv = document.createElement('div');
+        fieldDiv.className = 'field-item';
+
+        if (field.type === 'text') {
+          fieldDiv.innerHTML = `
+            <select onchange="updateField(${index}, 'type', this.value)">
+              <option value="text" selected>Texto</option>
+              <option value="barcode">Código de Barras</option>
+            </select>
+            <input type="number" value="${field.x}" placeholder="X" style="width: 60px;" onchange="updateField(${index}, 'x', this.value)">
+            <input type="number" value="${field.y}" placeholder="Y" style="width: 60px;" onchange="updateField(${index}, 'y', this.value)">
+            <input type="text" value="${field.content}" placeholder="Conteúdo" onchange="updateField(${index}, 'content', this.value)">
+            <select style="width: 80px;" onchange="updateField(${index}, 'font', this.value)">
+              <option value="A" ${field.font === 'A' ? 'selected' : ''}>Fonte A</option>
+              <option value="B" ${field.font === 'B' ? 'selected' : ''}>Fonte B</option>
+              <option value="C" ${field.font === 'C' ? 'selected' : ''}>Fonte C</option>
+            </select>
+            <button class="danger" onclick="removeField(${index})" style="padding: 6px 10px; font-size: 12px;">🗑️</button>
+          `;
+        } else {
+          fieldDiv.innerHTML = `
+            <select onchange="updateField(${index}, 'type', this.value)">
+              <option value="text">Texto</option>
+              <option value="barcode" selected>Código de Barras</option>
+            </select>
+            <input type="number" value="${field.x}" placeholder="X" style="width: 60px;" onchange="updateField(${index}, 'x', this.value)">
+            <input type="number" value="${field.y}" placeholder="Y" style="width: 60px;" onchange="updateField(${index}, 'y', this.value)">
+            <input type="text" value="${field.content}" placeholder="Código" onchange="updateField(${index}, 'content', this.value)">
+            <select style="width: 100px;" onchange="updateField(${index}, 'barcodeType', this.value)">
+              <option value="BCN" ${field.barcodeType === 'BCN' ? 'selected' : ''}>Code 128</option>
+              <option value="BE" ${field.barcodeType === 'BE' ? 'selected' : ''}>EAN-13</option>
+              <option value="B3" ${field.barcodeType === 'B3' ? 'selected' : ''}>Code 39</option>
+            </select>
+            <button class="danger" onclick="removeField(${index})" style="padding: 6px 10px; font-size: 12px;">🗑️</button>
+          `;
+        }
+
+        container.appendChild(fieldDiv);
+      });
+    }
+
+    // Atualiza um campo
+    function updateField(index, property, value) {
+      if (property === 'type' && value !== fields[index].type) {
+        // Mudança de tipo, recria o campo
+        if (value === 'text') {
+          fields[index] = { type: 'text', x: fields[index].x, y: fields[index].y, content: 'Novo texto', font: 'A', size: 'N' };
+        } else {
+          fields[index] = { type: 'barcode', x: fields[index].x, y: fields[index].y, content: '123456789', barcodeType: 'BCN', height: 100 };
+        }
+        renderFields();
+      } else {
+        fields[index][property] = isNaN(value) ? value : parseInt(value);
+      }
+      generateZPL();
+    }
+
+    // Remove um campo
+    function removeField(index) {
+      if (fields.length > 1) {
+        fields.splice(index, 1);
+        renderFields();
+        generateZPL();
+        updatePreview();
+      } else {
+        showNotification('Não é possível remover o último campo');
+      }
+    }
+
+    // Adiciona novo campo
+    function addField() {
+      fields.push({ type: 'text', x: 50, y: 50, content: 'Novo texto', font: 'A', size: 'N' });
+      renderFields();
+      generateZPL();
+    }
+
+    // Gera código ZPL
+    function generateZPL() {
+      const width = document.getElementById('labelWidth').value;
+      const height = document.getElementById('labelHeight').value;
+      const speed = document.getElementById('printSpeed').value;
+      const dpi = document.getElementById('dpi').value;
+
+      let zpl = '^XA\n';
+      zpl += `^PW${mmToPoints(width, dpi)}\n`;
+      zpl += `^LL${mmToPoints(height, dpi)}\n`;
+      zpl += `^PR${speed}\n`;
+
+      fields.forEach(field => {
+        zpl += `^FO${field.x},${field.y}`;
+        
+        if (field.type === 'text') {
+          zpl += `^A${field.font}N,30,30^FD${field.content}^FS\n`;
+        } else {
+          zpl += `^BY2^${field.barcodeType},${field.height || 100},Y,N,N^FD${field.content}^FS\n`;
+        }
+      });
+
+      zpl += '^XZ';
+
+      document.getElementById('zplCode').value = zpl;
+      return zpl;
+    }
+
+    // Converte mm para pontos
+    function mmToPoints(mm, dpi = 203) {
+      return Math.round(mm * (dpi / 25.4));
+    }
+
+    // Atualiza preview
+    function updatePreview() {
+      const canvas = document.getElementById('previewCanvas');
+      const ctx = canvas.getContext('2d');
+      const placeholder = document.getElementById('previewPlaceholder');
+      
+      const width = document.getElementById('labelWidth').value;
+      const height = document.getElementById('labelHeight').value;
+      const dpi = document.getElementById('dpi').value;
+
+      // Configura canvas
+      const canvasWidth = mmToPoints(width, dpi) / 2; // Escala para visualização
+      const canvasHeight = mmToPoints(height, dpi) / 2;
+      
+      canvas.width = canvasWidth;
+      canvas.height = canvasHeight;
+      canvas.style.display = 'block';
+      placeholder.style.display = 'none';
+
+      // Limpa canvas
+      ctx.fillStyle = 'white';
+      ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+      ctx.fillStyle = 'black';
+
+      // Renderiza campos
+      fields.forEach(field => {
+        const x = field.x / 2; // Escala para visualização
+        const y = field.y / 2;
+
+        if (field.type === 'text') {
+          ctx.font = '16px Arial';
+          ctx.fillText(field.content, x, y + 16);
+        } else {
+          // Renderiza código de barras
+          try {
+            const barcodeCanvas = document.createElement('canvas');
+            JsBarcode(barcodeCanvas, field.content, {
+              format: field.barcodeType === 'BCN' ? 'CODE128' : 
+                     field.barcodeType === 'BE' ? 'EAN13' : 'CODE39',
+              fontSize: 12,
+              height: (field.height || 100) / 2,
+              margin: 1,
+              displayValue: true
+            });
+            ctx.drawImage(barcodeCanvas, x, y);
+          } catch (e) {
+            ctx.font = '12px Arial';
+            ctx.fillText(field.content, x, y + 12);
+          }
+        }
+      });
+
+      // Atualiza info
+      document.getElementById('canvasInfo').textContent = 
+        `Canvas: ${canvasWidth}x${canvasHeight}px (${width}×${height}mm @ ${dpi} DPI)`;
+    }
+
+    // Tenta parsear ZPL para campos (básico)
+    function parseZPLToFields() {
+      const zplCode = document.getElementById('zplCode').value;
+      // Implementação básica - pode ser expandida
+      console.log('Parsing ZPL:', zplCode);
+    }
+
+    // Copia código ZPL
+    async function copyCode() {
+      const zpl = generateZPL();
+      try {
+        await navigator.clipboard.writeText(zpl);
+        showNotification('Código ZPL copiado!');
+      } catch (err) {
+        // Fallback
+        const textArea = document.createElement('textarea');
+        textArea.value = zpl;
+        document.body.appendChild(textArea);
+        textArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textArea);
+        showNotification('Código ZPL copiado!');
+      }
+    }
+
+    // Limpa todos os campos
+    function clearAll() {
+      if (confirm('Deseja limpar todos os campos?')) {
+        fields = [{ type: 'text', x: 50, y: 50, content: 'Novo texto', font: 'A', size: 'N' }];
+        renderFields();
+        generateZPL();
+        updatePreview();
+        showNotification('Campos limpos!');
+      }
+    }
+
+    // Exporta imagem
+    function exportImage() {
+      const canvas = document.getElementById('previewCanvas');
+      const link = document.createElement('a');
+      link.download = 'etiqueta_zebra_zpl.png';
+      link.href = canvas.toDataURL();
+      link.click();
+      showNotification('Imagem exportada!');
+    }
+
+    // Mostra notificação
+    function showNotification(message) {
+      const notification = document.getElementById('notification');
+      notification.textContent = message;
+      notification.classList.add('show');
+      
+      setTimeout(() => {
+        notification.classList.remove('show');
+      }, 3000);
+    }
+  </script>
+</body>
+</html>
+

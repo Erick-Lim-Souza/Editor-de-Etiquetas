@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Editor de Etiquetas - Sistema Completo</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      color: #333;
+    }
+
+    /* Menu de Navegação */
+    .navbar {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      padding: 15px 0;
+      box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 20px;
+    }
+
+    .nav-brand {
+      color: #2c3e50;
+      font-size: 1.8rem;
+      font-weight: bold;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-menu {
+      display: flex;
+      gap: 30px;
+      list-style: none;
+    }
+
+    .nav-menu a {
+      color: #2c3e50;
+      text-decoration: none;
+      padding: 10px 20px;
+      border-radius: 25px;
+      transition: all 0.3s ease;
+      font-weight: 500;
+    }
+
+    .nav-menu a:hover {
+      background: #3498db;
+      color: white;
+      transform: translateY(-2px);
+    }
+
+    .nav-menu a.active {
+      background: #2c3e50;
+      color: white;
+    }
+
+    /* Menu Mobile */
+    .nav-toggle {
+      display: none;
+      background: none;
+      border: none;
+      color: #2c3e50;
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    @media (max-width: 768px) {
+      .nav-toggle {
+        display: block;
+      }
+
+      .nav-menu {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: rgba(255, 255, 255, 0.98);
+        backdrop-filter: blur(10px);
+        flex-direction: column;
+        padding: 20px;
+        transform: translateY(-100%);
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      }
+
+      .nav-menu.active {
+        transform: translateY(0);
+        opacity: 1;
+        visibility: visible;
+      }
+
+      .nav-menu a {
+        text-align: center;
+        margin: 5px 0;
+      }
+    }
+
+    .hero-section {
+      text-align: center;
+      padding: 80px 20px;
+      color: white;
+    }
+
+    .hero-title {
+      font-size: 3.5rem;
+      margin-bottom: 20px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .hero-subtitle {
+      font-size: 1.3rem;
+      margin-bottom: 40px;
+      opacity: 0.9;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .features-section {
+      background: white;
+      border-radius: 20px;
+      margin: -50px 20px 50px 20px;
+      padding: 60px 40px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: 2.5rem;
+      color: #2c3e50;
+      margin-bottom: 50px;
+    }
+
+    .brand-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 30px;
+      margin-bottom: 60px;
+    }
+
+    .brand-card {
+      background: white;
+      border: 2px solid #e9ecef;
+      border-radius: 15px;
+      padding: 30px;
+      text-decoration: none;
+      color: inherit;
+      transition: all 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .brand-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+      transition: left 0.5s;
+    }
+
+    .brand-card:hover::before {
+      left: 100%;
+    }
+
+    .brand-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+    }
+
+    .brand-card.argox {
+      border-color: #3498db;
+      background: linear-gradient(135deg, #f8f9ff 0%, #e8f4fd 100%);
+    }
+
+    .brand-card.argox:hover {
+      border-color: #2980b9;
+    }
+
+    .brand-card.zebra {
+      border-color: #2c3e50;
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    }
+
+    .brand-card.zebra:hover {
+      border-color: #1a252f;
+    }
+
+    .brand-card.elgin {
+      border-color: #e74c3c;
+      background: linear-gradient(135deg, #fdf2f2 0%, #f5c6cb 100%);
+    }
+
+    .brand-card.elgin:hover {
+      border-color: #c0392b;
+    }
+
+    .brand-card.disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      background: #f8f9fa;
+    }
+
+    .brand-card.disabled:hover {
+      transform: none;
+      box-shadow: none;
+      border-color: #e9ecef;
+    }
+
+    .brand-icon {
+      font-size: 3rem;
+      margin-bottom: 20px;
+    }
+
+    .brand-card.argox .brand-icon {
+      color: #3498db;
+    }
+
+    .brand-card.zebra .brand-icon {
+      color: #2c3e50;
+    }
+
+    .brand-card.elgin .brand-icon {
+      color: #e74c3c;
+    }
+
+    .brand-card.disabled .brand-icon {
+      color: #6c757d;
+    }
+
+    .brand-card h2 {
+      font-size: 1.8rem;
+      margin-bottom: 15px;
+      color: #2c3e50;
+    }
+
+    .brand-card .description {
+      font-size: 1rem;
+      color: #7f8c8d;
+      margin-bottom: 20px;
+      line-height: 1.6;
+    }
+
+    .brand-card .features {
+      list-style: none;
+      text-align: left;
+      width: 100%;
+    }
+
+    .brand-card .features li {
+      padding: 5px 0;
+      color: #555;
+      font-size: 0.9rem;
+    }
+
+    .brand-card .features li::before {
+      content: '✓';
+      color: #27ae60;
+      font-weight: bold;
+      margin-right: 10px;
+    }
+
+    .brand-card.disabled .features li::before {
+      content: '⏳';
+      color: #f39c12;
+    }
+
+    .status-badge {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      padding: 5px 12px;
+      border-radius: 15px;
+      font-size: 0.8rem;
+      font-weight: bold;
+    }
+
+    .status-available {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .status-coming-soon {
+      background: #fff3cd;
+      color: #856404;
+    }
+
+    .quick-start {
+      background: #f8f9fa;
+      border-radius: 15px;
+      padding: 40px;
+      margin-top: 50px;
+    }
+
+    .quick-start h3 {
+      font-size: 1.8rem;
+      color: #2c3e50;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .quick-start-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      margin-top: 30px;
+    }
+
+    .quick-start-item {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      text-align: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+
+    .quick-start-item .icon {
+      font-size: 2rem;
+      margin-bottom: 15px;
+      color: #3498db;
+    }
+
+    .quick-start-item h4 {
+      color: #2c3e50;
+      margin-bottom: 10px;
+    }
+
+    .quick-start-item p {
+      color: #7f8c8d;
+      font-size: 0.9rem;
+    }
+
+    .footer {
+      background: #2c3e50;
+      color: white;
+      text-align: center;
+      padding: 40px 20px;
+      margin-top: 50px;
+    }
+
+    .footer p {
+      opacity: 0.8;
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 40px;
+      border-radius: 15px;
+      max-width: 600px;
+      margin: 20px;
+      text-align: center;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .modal h3 {
+      margin-bottom: 20px;
+      color: #2c3e50;
+    }
+
+    .modal p {
+      margin-bottom: 30px;
+      color: #7f8c8d;
+    }
+
+    .editor-options {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .editor-option {
+      flex: 1;
+      min-width: 200px;
+      padding: 20px;
+      border: 2px solid #e9ecef;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .editor-option:hover {
+      border-color: #3498db;
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+
+    .editor-option .icon {
+      font-size: 2rem;
+      margin-bottom: 10px;
+    }
+
+    .editor-option h4 {
+      margin-bottom: 10px;
+      color: #2c3e50;
+    }
+
+    .editor-option p {
+      font-size: 0.9rem;
+      color: #7f8c8d;
+      margin: 0;
+    }
+
+    .close-btn {
+      background: #6c757d;
+      color: white;
+      border: none;
+      padding: 10px 30px;
+      border-radius: 25px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    .close-btn:hover {
+      background: #545b62;
+    }
+
+    @media (max-width: 768px) {
+      .hero-title {
+        font-size: 2.5rem;
+      }
+
+      .hero-subtitle {
+        font-size: 1.1rem;
+      }
+
+      .features-section {
+        margin: -30px 10px 30px 10px;
+        padding: 40px 20px;
+      }
+
+      .section-title {
+        font-size: 2rem;
+      }
+
+      .brand-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+
+      .brand-card {
+        padding: 25px;
+      }
+
+      .editor-options {
+        flex-direction: column;
+      }
+
+      .editor-option {
+        min-width: unset;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Menu de Navegação -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="#" class="nav-brand">🏷️ Editor de Etiquetas</a>
+      <button class="nav-toggle" onclick="toggleMenu()">☰</button>
+      <ul class="nav-menu" id="navMenu">
+        <li><a href="#" class="active">🏠 Início</a></li>
+        <li><a href="#recursos">📋 Recursos</a></li>
+        <li><a href="#marcas">🏭 Marcas Suportadas</a></li>
+        <li><a href="#ajuda">❓ Ajuda</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Seção Hero -->
+  <section class="hero-section">
+    <div class="container">
+      <h1 class="hero-title">Editor de Etiquetas Profissional</h1>
+      <p class="hero-subtitle">
+        Sistema completo para criação e edição de etiquetas para impressoras industriais. 
+        Suporte para múltiplas marcas e linguagens de programação.
+      </p>
+    </div>
+  </section>
+
+  <!-- Seção Principal -->
+  <section class="features-section">
+    <h2 class="section-title" id="marcas">Selecione sua Marca de Impressora</h2>
+    
+    <div class="brand-grid">
+      <!-- Card Argox -->
+      <div class="brand-card argox" onclick="showArgoxOptions()">
+        <div class="status-badge status-available">Disponível</div>
+        <div class="brand-icon">🖨️</div>
+        <h2>Argox</h2>
+        <p class="description">
+          Editores completos para impressoras Argox com linguagem PPLA. 
+          Duas opções de interface: avançada e visual.
+        </p>
+        <ul class="features">
+          <li>Editor Avançado (Múltiplas Colunas)</li>
+          <li>Editor Visual (Múltiplas Etiquetas)</li>
+          <li>Suporte a códigos de barras</li>
+          <li>Preview em tempo real</li>
+          <li>Exportação PNG</li>
+          <li>Copiar código</li>
+        </ul>
+      </div>
+
+      <!-- Card Zebra -->
+      <div class="brand-card zebra" onclick="showZebraOptions()">
+        <div class="status-badge status-available">Disponível</div>
+        <div class="brand-icon">🦓</div>
+        <h2>Zebra</h2>
+        <p class="description">
+          Editores para impressoras Zebra com linguagens ZPL e EPL. 
+          Interface intuitiva e recursos avançados.
+        </p>
+        <ul class="features">
+          <li>Suporte ZPL (Zebra Programming Language)</li>
+          <li>Suporte EPL (Eltron Programming Language)</li>
+          <li>Editor visual e de código</li>
+          <li>Múltiplas configurações DPI</li>
+          <li>Códigos de barras 1D e 2D</li>
+          <li>Preview em tempo real</li>
+        </ul>
+      </div>
+
+      <!-- Card Elgin -->
+      <div class="brand-card elgin" onclick="showElginOptions()">
+        <div class="status-badge status-available">Disponível</div>
+        <div class="brand-icon">⚡</div>
+        <h2>Elgin</h2>
+        <p class="description">
+          Editor especializado para impressoras Elgin com linguagem BPLB. 
+          Compatível com os principais modelos da marca.
+        </p>
+        <ul class="features">
+          <li>Linguagem BPLB completa</li>
+          <li>Editor visual e de código</li>
+          <li>Configurações específicas Elgin</li>
+          <li>Suporte a rotação de texto</li>
+          <li>Múltiplas fontes internas</li>
+          <li>Preview otimizado</li>
+        </ul>
+      </div>
+
+      <!-- Card BPLB (Futuro) -->
+      <div class="brand-card disabled">
+        <div class="status-badge status-coming-soon">Em Breve</div>
+        <div class="brand-icon">🔧</div>
+        <h2>Outras Marcas</h2>
+        <p class="description">
+          Suporte para outras marcas e linguagens de programação. 
+          Implementação baseada em demanda dos usuários.
+        </p>
+        <ul class="features">
+          <li>Datamax/Honeywell</li>
+          <li>TSC</li>
+          <li>Citizen</li>
+          <li>SATO</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Seção Quick Start -->
+    <div class="quick-start" id="recursos">
+      <h3>Recursos Principais</h3>
+      <div class="quick-start-grid">
+        <div class="quick-start-item">
+          <div class="icon">👁️</div>
+          <h4>Preview em Tempo Real</h4>
+          <p>Visualize suas etiquetas instantaneamente conforme você edita</p>
+        </div>
+        <div class="quick-start-item">
+          <div class="icon">➕</div>
+          <h4>Adicionar/Remover Linhas</h4>
+          <p>Controle total sobre o número de elementos em suas etiquetas</p>
+        </div>
+        <div class="quick-start-item">
+          <div class="icon">📝</div>
+          <h4>Editor de Código</h4>
+          <p>Edição direta do código ou interface visual intuitiva</p>
+        </div>
+        <div class="quick-start-item">
+          <div class="icon">📋</div>
+          <h4>Copiar Código</h4>
+          <p>Copie facilmente o código gerado para usar em seus sistemas</p>
+        </div>
+        <div class="quick-start-item">
+          <div class="icon">🔄</div>
+          <h4>Múltiplas Colunas</h4>
+          <p>Suporte para layouts com múltiplas colunas e espaçamentos</p>
+        </div>
+        <div class="quick-start-item">
+          <div class="icon">💾</div>
+          <h4>Exportar PNG</h4>
+          <p>Exporte suas etiquetas como imagens de alta qualidade</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer" id="ajuda">
+    <div class="container">
+      <p>&copy; 2025 Editor de Etiquetas. Sistema profissional para criação de etiquetas industriais.</p>
+      <p style="margin-top: 10px; font-size: 0.9rem;">
+        Suporte para Argox (PPLA), Zebra (ZPL/EPL), Elgin (BPLB) e outras marcas.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Modal de Seleção Argox -->
+  <div id="argoxModal" class="modal">
+    <div class="modal-content">
+      <h3>Escolha o Editor Argox</h3>
+      <p>Selecione qual tipo de editor você deseja usar:</p>
+      
+      <div class="editor-options">
+        <a href="editor-argox-avancado-final.html" class="editor-option">
+          <div class="icon">⚙️</div>
+          <h4>Editor Avançado</h4>
+          <p>Múltiplas colunas, DPI customizável, controles técnicos</p>
+        </a>
+        
+        <a href="editor-argox-visual-melhorado.html" class="editor-option">
+          <div class="icon">👁️</div>
+          <h4>Editor Visual</h4>
+          <p>Interface intuitiva, múltiplas etiquetas lado a lado</p>
+        </a>
+      </div>
+      
+      <button onclick="closeModal('argoxModal')" class="close-btn">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- Modal de Seleção Zebra -->
+  <div id="zebraModal" class="modal">
+    <div class="modal-content">
+      <h3>Escolha o Editor Zebra</h3>
+      <p>Selecione qual linguagem você deseja usar:</p>
+      
+      <div class="editor-options">
+        <a href="editor-zebra-zpl.html" class="editor-option">
+          <div class="icon">🦓</div>
+          <h4>Editor ZPL</h4>
+          <p>Zebra Programming Language II - Para impressoras modernas</p>
+        </a>
+        
+        <a href="editor-zebra-epl.html" class="editor-option">
+          <div class="icon">📄</div>
+          <h4>Editor EPL</h4>
+          <p>Eltron Programming Language - Para impressoras legadas</p>
+        </a>
+      </div>
+      
+      <button onclick="closeModal('zebraModal')" class="close-btn">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- Modal de Seleção Elgin -->
+  <div id="elginModal" class="modal">
+    <div class="modal-content">
+      <h3>Editor Elgin BPLB</h3>
+      <p>Editor para impressoras Elgin com linguagem BPLB:</p>
+      
+      <div class="editor-options">
+        <a href="editor-elgin-bplb.html" class="editor-option">
+          <div class="icon">⚡</div>
+          <h4>Editor BPLB</h4>
+          <p>BPLB Programming Language - Para impressoras Elgin L42 e similares</p>
+        </a>
+      </div>
+      
+      <button onclick="closeModal('elginModal')" class="close-btn">Cancelar</button>
+    </div>
+  </div>
+
+  <script>
+    // Toggle do menu mobile
+    function toggleMenu() {
+      const navMenu = document.getElementById('navMenu');
+      navMenu.classList.toggle('active');
+    }
+
+    // Fecha o menu mobile quando clica em um link
+    document.querySelectorAll('.nav-menu a').forEach(link => {
+      link.addEventListener('click', () => {
+        document.getElementById('navMenu').classList.remove('active');
+      });
+    });
+
+    // Mostra opções do Argox
+    function showArgoxOptions() {
+      document.getElementById('argoxModal').style.display = 'flex';
+    }
+
+    // Mostra opções do Zebra
+    function showZebraOptions() {
+      document.getElementById('zebraModal').style.display = 'flex';
+    }
+
+    // Mostra opções do Elgin
+    function showElginOptions() {
+      document.getElementById('elginModal').style.display = 'flex';
+    }
+
+    // Fecha modal
+    function closeModal(modalId) {
+      document.getElementById(modalId).style.display = 'none';
+    }
+
+    // Fecha modal se clicar fora dele
+    document.querySelectorAll('.modal').forEach(modal => {
+      modal.addEventListener('click', function(e) {
+        if (e.target === this) {
+          this.style.display = 'none';
+        }
+      });
+    });
+
+    // Smooth scroll para âncoras
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          target.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start'
+          });
+        }
+      });
+    });
+
+    // Adiciona efeito hover aos cards desabilitados
+    document.querySelectorAll('.brand-card.disabled').forEach(card => {
+      card.addEventListener('click', function() {
+        alert('Estas marcas estarão disponíveis em breve! 🚀\n\nEstamos trabalhando para implementar o suporte completo para outras marcas de impressoras.');
+      });
+    });
+  </script>
+</body>
+</html>
+

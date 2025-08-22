@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Visualizador de Múltiplas Etiquetas Argox (Melhorado)</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      line-height: 1.6;
+      color: #333;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      min-height: 100vh;
+    }
+
+    /* Menu de Navegação */
+    .navbar {
+      background: #2c3e50;
+      padding: 15px 0;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 20px;
+    }
+
+    .nav-brand {
+      color: #ecf0f1;
+      font-size: 1.5rem;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    .nav-menu {
+      display: flex;
+      gap: 20px;
+      list-style: none;
+    }
+
+    .nav-menu a {
+      color: #ecf0f1;
+      text-decoration: none;
+      padding: 8px 16px;
+      border-radius: 5px;
+      transition: background 0.3s ease;
+    }
+
+    .nav-menu a:hover {
+      background: #34495e;
+    }
+
+    .nav-menu a.active {
+      background: #3498db;
+    }
+
+    /* Menu Mobile */
+    .nav-toggle {
+      display: none;
+      background: none;
+      border: none;
+      color: #ecf0f1;
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    @media (max-width: 768px) {
+      .nav-toggle {
+        display: block;
+      }
+
+      .nav-menu {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: #2c3e50;
+        flex-direction: column;
+        padding: 20px;
+        transform: translateY(-100%);
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+      }
+
+      .nav-menu.active {
+        transform: translateY(0);
+        opacity: 1;
+        visibility: visible;
+      }
+    }
+    
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+      margin-top: 20px;
+      margin-bottom: 20px;
+    }
+    
+    header {
+      background: #3498db;
+      color: white;
+      padding: 25px;
+      text-align: center;
+    }
+    
+    h1 {
+      font-size: 2.2rem;
+      margin-bottom: 10px;
+    }
+    
+    .subtitle {
+      font-size: 1.1rem;
+      opacity: 0.9;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    
+    .info-panel {
+      background: #eaf7ff;
+      border-bottom: 1px solid #c1e0ff;
+      padding: 15px 25px;
+      font-size: 0.95rem;
+    }
+    
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      padding: 20px;
+      background: #f8f9fa;
+      border-bottom: 1px solid #e9ecef;
+      flex-wrap: wrap;
+    }
+    
+    button {
+      padding: 12px 25px;
+      background: #3498db;
+      color: white;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    button:hover {
+      background: #2980b9;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+    
+    button.secondary {
+      background: #2ecc71;
+    }
+    
+    button.secondary:hover {
+      background: #27ae60;
+    }
+
+    button.danger {
+      background: #e74c3c;
+    }
+
+    button.danger:hover {
+      background: #c0392b;
+    }
+
+    button.warning {
+      background: #f39c12;
+    }
+
+    button.warning:hover {
+      background: #e67e22;
+    }
+    
+    .zoom-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-left: 20px;
+      padding: 5px 15px;
+      background: white;
+      border-radius: 50px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+    }
+    
+    .etiquetas-container {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 30px;
+      padding: 30px;
+    }
+    
+    .etiqueta {
+      flex: 1;
+      min-width: 350px;
+      max-width: 450px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+      transition: transform 0.3s ease;
+    }
+    
+    .etiqueta:hover {
+      transform: translateY(-5px);
+    }
+    
+    .etiqueta-header {
+      background: #3498db;
+      color: white;
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .etiqueta-header h3 {
+      font-size: 1.3rem;
+    }
+    
+    .preview-area {
+      height: 200px;
+      background: white;
+      position: relative;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 15px;
+    }
+    
+    .codigos-container {
+      padding: 20px;
+    }
+    
+    .linha-codigo {
+      display: flex;
+      margin-bottom: 12px;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .linha-codigo label {
+      min-width: 80px;
+      font-weight: 600;
+      color: #2c3e50;
+      font-size: 0.9rem;
+    }
+    
+    .linha-codigo input {
+      flex: 1;
+      padding: 8px 12px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      transition: border 0.3s ease;
+    }
+    
+    .linha-codigo input:focus {
+      outline: none;
+      border-color: #3498db;
+      box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+    }
+
+    .linha-codigo .remove-btn {
+      padding: 6px 10px;
+      font-size: 12px;
+      margin: 0;
+    }
+    
+    .coordinates {
+      font-size: 0.75rem;
+      color: #7f8c8d;
+      margin-top: 4px;
+      margin-left: 90px;
+    }
+    
+    .action-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      padding: 20px;
+      background: #f8f9fa;
+      border-top: 1px solid #e9ecef;
+      flex-wrap: wrap;
+    }
+
+    .add-line-btn {
+      width: 100%;
+      background: #2ecc71;
+      margin-top: 10px;
+      border-radius: 8px;
+    }
+
+    .add-line-btn:hover {
+      background: #27ae60;
+    }
+
+    .copy-notification {
+      position: fixed;
+      top: 80px;
+      right: 20px;
+      background: #2ecc71;
+      color: white;
+      padding: 15px 25px;
+      border-radius: 8px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+      z-index: 1001;
+      opacity: 0;
+      transform: translateX(100%);
+      transition: all 0.3s ease;
+    }
+
+    .copy-notification.show {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    
+    .instructions {
+      padding: 25px;
+      background: #fff8e1;
+      border-radius: 10px;
+      margin: 20px;
+      border-left: 5px solid #ffc107;
+    }
+    
+    .instructions h3 {
+      margin-bottom: 15px;
+      color: #856404;
+    }
+    
+    .instructions ul {
+      padding-left: 20px;
+    }
+    
+    .instructions li {
+      margin-bottom: 10px;
+    }
+    
+    @media (max-width: 1200px) {
+      .etiquetas-container {
+        gap: 20px;
+      }
+      
+      .etiqueta {
+        min-width: 300px;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      .etiquetas-container {
+        flex-direction: column;
+        align-items: center;
+        padding: 20px;
+      }
+      
+      .etiqueta {
+        width: 100%;
+        max-width: 100%;
+      }
+      
+      .controls {
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .linha-codigo {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 5px;
+      }
+
+      .linha-codigo label {
+        min-width: unset;
+      }
+
+      .coordinates {
+        margin-left: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Menu de Navegação -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="index-final.html" class="nav-brand">🏷️ Editor de Etiquetas</a>
+      <button class="nav-toggle" onclick="toggleMenu()">☰</button>
+      <ul class="nav-menu" id="navMenu">
+        <li><a href="index-final.html">🏠 Início</a></li>
+        <li><a href="editor-argox-avancado-final.html">⚙️ Editor Avançado</a></li>
+        <li><a href="editor-argox-visual-melhorado.html" class="active">👁️ Editor Visual</a></li>
+        <li><a href="#" onclick="alert('Em breve: Editores Zebra, Elgin, etc.')">🔧 Outras Marcas</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="container">
+    <header>
+      <h1>Visualizador de Múltiplas Etiquetas Argox</h1>
+      <p class="subtitle">Visualize e edite três etiquetas diferentes simultaneamente com campos editáveis para códigos Argox</p>
+    </header>
+    
+    <div class="info-panel">
+      <p><strong>Formato dos códigos:</strong> Os últimos 6 dígitos representam coordenadas (XXX,YYY). Exemplo: 320000000150100 → X:150, Y:100</p>
+    </div>
+    
+    <div class="controls">
+      <button onclick="renderAll()">
+        <span>🔄</span> Renderizar Tudo
+      </button>
+      <button onclick="zoomIn()">
+        <span>🔍</span> Ampliar
+      </button>
+      <button onclick="zoomOut()">
+        <span>🔍</span> Reduzir
+      </button>
+      <button onclick="copyAllCodes()" class="secondary">
+        <span>📋</span> Copiar Todos os Códigos
+      </button>
+      <button onclick="resetAll()" class="danger">
+        <span>↩️</span> Restaurar Padrão
+      </button>
+      <div class="zoom-controls">
+        <span>Zoom: </span>
+        <span id="zoomLevel">100%</span>
+      </div>
+    </div>
+    
+    <div class="instructions">
+      <h3>Instruções de Uso:</h3>
+      <ul>
+        <li>Edite os códigos Argox diretamente nos campos de entrada</li>
+        <li>As coordenadas X e Y são extraídas automaticamente dos últimos 6 dígitos</li>
+        <li>Use os botões ➕ para adicionar novas linhas e 🗑️ para remover linhas existentes</li>
+        <li>Use "Copiar Todos os Códigos" para copiar o código completo de todas as etiquetas</li>
+        <li>Clique em "Renderizar Tudo" para atualizar todas as visualizações após edição</li>
+      </ul>
+    </div>
+    
+    <div class="etiquetas-container">
+      <div class="etiqueta">
+        <div class="etiqueta-header">
+          <h3>Etiqueta 1</h3>
+          <button onclick="renderEtiqueta(1)" class="secondary">Aplicar</button>
+        </div>
+        <div class="preview-area" id="preview1">
+          <p>Visualização será renderizada aqui</p>
+        </div>
+        <div class="codigos-container">
+          <div id="lines1">
+            <!-- Linhas serão adicionadas dinamicamente -->
+          </div>
+          <button class="add-line-btn" onclick="addLine(1)">➕ Adicionar Nova Linha</button>
+        </div>
+        <div class="action-buttons">
+          <button onclick="copyEtiquetaCode(1)" class="secondary">📋 Copiar Código</button>
+          <button onclick="renderEtiqueta(1)">🔄 Renderizar</button>
+        </div>
+      </div>
+      
+      <div class="etiqueta">
+        <div class="etiqueta-header">
+          <h3>Etiqueta 2</h3>
+          <button onclick="renderEtiqueta(2)" class="secondary">Aplicar</button>
+        </div>
+        <div class="preview-area" id="preview2">
+          <p>Visualização será renderizada aqui</p>
+        </div>
+        <div class="codigos-container">
+          <div id="lines2">
+            <!-- Linhas serão adicionadas dinamicamente -->
+          </div>
+          <button class="add-line-btn" onclick="addLine(2)">➕ Adicionar Nova Linha</button>
+        </div>
+        <div class="action-buttons">
+          <button onclick="copyEtiquetaCode(2)" class="secondary">📋 Copiar Código</button>
+          <button onclick="renderEtiqueta(2)">🔄 Renderizar</button>
+        </div>
+      </div>
+      
+      <div class="etiqueta">
+        <div class="etiqueta-header">
+          <h3>Etiqueta 3</h3>
+          <button onclick="renderEtiqueta(3)" class="secondary">Aplicar</button>
+        </div>
+        <div class="preview-area" id="preview3">
+          <p>Visualização será renderizada aqui</p>
+        </div>
+        <div class="codigos-container">
+          <div id="lines3">
+            <!-- Linhas serão adicionadas dinamicamente -->
+          </div>
+          <button class="add-line-btn" onclick="addLine(3)">➕ Adicionar Nova Linha</button>
+        </div>
+        <div class="action-buttons">
+          <button onclick="copyEtiquetaCode(3)" class="secondary">📋 Copiar Código</button>
+          <button onclick="renderEtiqueta(3)">🔄 Renderizar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notificação de cópia -->
+  <div id="copyNotification" class="copy-notification">
+    Código copiado para a área de transferência!
+  </div>
+
+  <!-- JsBarcode para renderizar códigos de barras -->
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+
+  <script>
+    let currentScale = 1.0;
+    const zoomStep = 0.1;
+    
+    // Dados das etiquetas (código, texto)
+    const etiquetaData = {
+      1: [
+        { code: "320000000050100", text: "PRODUTO TESTE WIKI" },
+        { code: "310000000050130", text: "Nome do Produto" },
+        { code: "310000000050160", text: "Nome do Produto 2" },
+        { code: "3FB203000050190", text: "7890123456789" },
+        { code: "320000000050360", text: "Ref: 1234-ABC" },
+        { code: "320000000050220", text: "Grade: P" }
+      ],
+      2: [
+        { code: "320000000150235", text: "Marca do Produto" },
+        { code: "310000000260270", text: "Nome do Produto" },
+        { code: "310000000360270", text: "Nome do Produto 2" },
+        { code: "3FB203000650270", text: "7890123456789" },
+        { code: "320000000780270", text: "Ref: 5678-DEF" },
+        { code: "320000000780170", text: "Grade: M" }
+      ],
+      3: [
+        { code: "320000000150370", text: "Marca do Produto" },
+        { code: "310000000260410", text: "Nome do Produto" },
+        { code: "310000000360410", text: "Nome do Produto 2" },
+        { code: "3FB203000650410", text: "7890123456789" },
+        { code: "320000000780410", text: "Ref: 9012-GHI" },
+        { code: "320000000780310", text: "Grade: G" }
+      ]
+    };
+
+    // Toggle do menu mobile
+    function toggleMenu() {
+      const navMenu = document.getElementById('navMenu');
+      navMenu.classList.toggle('active');
+    }
+
+    // Função para extrair coordenadas do código Argox
+    function extractCoordinates(code) {
+      const coords = code.slice(-6);
+      if (coords.length !== 6 || !/^\d{6}$/.test(coords)) {
+        return null;
+      }
+      
+      return {
+        x: parseInt(coords.slice(0, 3)),
+        y: parseInt(coords.slice(3, 6))
+      };
+    }
+
+    // Renderiza as linhas de uma etiqueta
+    function renderLines(etiquetaId) {
+      const container = document.getElementById(`lines${etiquetaId}`);
+      container.innerHTML = '';
+      
+      etiquetaData[etiquetaId].forEach((line, index) => {
+        const coords = extractCoordinates(line.code);
+        const coordsText = coords ? `X:${coords.x}, Y:${coords.y}` : 'Coordenadas inválidas';
+        
+        const lineDiv = document.createElement('div');
+        lineDiv.innerHTML = `
+          <div class="linha-codigo">
+            <label>Linha ${index + 1}:</label>
+            <input type="text" value="${line.code}" onchange="updateLineCode(${etiquetaId}, ${index}, this.value)" placeholder="Código Argox">
+            <input type="text" value="${line.text}" onchange="updateLineText(${etiquetaId}, ${index}, this.value)" placeholder="Texto">
+            <button class="danger remove-btn" onclick="removeLine(${etiquetaId}, ${index})">🗑️</button>
+          </div>
+          <div class="coordinates">${coordsText}</div>
+        `;
+        
+        container.appendChild(lineDiv);
+      });
+    }
+
+    // Atualiza código de uma linha
+    function updateLineCode(etiquetaId, lineIndex, newCode) {
+      etiquetaData[etiquetaId][lineIndex].code = newCode;
+      renderLines(etiquetaId);
+    }
+
+    // Atualiza texto de uma linha
+    function updateLineText(etiquetaId, lineIndex, newText) {
+      etiquetaData[etiquetaId][lineIndex].text = newText;
+    }
+
+    // Remove uma linha
+    function removeLine(etiquetaId, lineIndex) {
+      if (etiquetaData[etiquetaId].length > 1) {
+        etiquetaData[etiquetaId].splice(lineIndex, 1);
+        renderLines(etiquetaId);
+        renderEtiqueta(etiquetaId);
+      } else {
+        alert('Não é possível remover a última linha da etiqueta.');
+      }
+    }
+
+    // Adiciona nova linha
+    function addLine(etiquetaId) {
+      etiquetaData[etiquetaId].push({
+        code: '320000000100100',
+        text: 'Novo texto'
+      });
+      renderLines(etiquetaId);
+    }
+
+    // Copia código de uma etiqueta específica
+    async function copyEtiquetaCode(etiquetaId) {
+      const codigo = etiquetaData[etiquetaId]
+        .map(line => `${line.code};${line.text}`)
+        .join('\n');
+      
+      try {
+        await navigator.clipboard.writeText(codigo);
+        showCopyNotification(`Código da Etiqueta ${etiquetaId} copiado!`);
+      } catch (err) {
+        // Fallback para navegadores mais antigos
+        const textArea = document.createElement('textarea');
+        textArea.value = codigo;
+        document.body.appendChild(textArea);
+        textArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textArea);
+        showCopyNotification(`Código da Etiqueta ${etiquetaId} copiado!`);
+      }
+    }
+
+    // Copia código de todas as etiquetas
+    async function copyAllCodes() {
+      let allCodes = '';
+      for (let i = 1; i <= 3; i++) {
+        allCodes += `=== ETIQUETA ${i} ===\n`;
+        allCodes += etiquetaData[i]
+          .map(line => `${line.code};${line.text}`)
+          .join('\n');
+        allCodes += '\n\n';
+      }
+      
+      try {
+        await navigator.clipboard.writeText(allCodes);
+        showCopyNotification('Todos os códigos copiados!');
+      } catch (err) {
+        // Fallback para navegadores mais antigos
+        const textArea = document.createElement('textarea');
+        textArea.value = allCodes;
+        document.body.appendChild(textArea);
+        textArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textArea);
+        showCopyNotification('Todos os códigos copiados!');
+      }
+    }
+
+    // Mostra notificação de cópia
+    function showCopyNotification(message = 'Código copiado para a área de transferência!') {
+      const notification = document.getElementById('copyNotification');
+      notification.textContent = message;
+      notification.classList.add('show');
+      
+      setTimeout(() => {
+        notification.classList.remove('show');
+      }, 3000);
+    }
+
+    // Renderiza uma etiqueta específica
+    function renderEtiqueta(etiquetaId) {
+      const previewArea = document.getElementById(`preview${etiquetaId}`);
+      
+      // Cria um canvas temporário para renderização
+      const canvas = document.createElement('canvas');
+      canvas.width = 400;
+      canvas.height = 180;
+      const ctx = canvas.getContext('2d');
+      
+      // Limpa o canvas
+      ctx.fillStyle = 'white';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = 'black';
+      ctx.font = '12px Arial';
+      
+      // Renderiza cada linha
+      etiquetaData[etiquetaId].forEach((line, index) => {
+        const coords = extractCoordinates(line.code);
+        if (coords) {
+          // Escala as coordenadas para o canvas
+          const x = (coords.x / 800) * canvas.width;
+          const y = canvas.height - (coords.y / 400) * canvas.height;
+          
+          // Detecta se é código de barras
+          if (/^\d{8,13}$/.test(line.text.trim())) {
+            try {
+              const barcodeCanvas = document.createElement('canvas');
+              JsBarcode(barcodeCanvas, line.text.trim(), {
+                format: line.text.length === 13 ? 'EAN13' : 'CODE128',
+                fontSize: 10,
+                height: 40,
+                margin: 1,
+                displayValue: true
+              });
+              ctx.drawImage(barcodeCanvas, x, y - 40);
+            } catch (e) {
+              ctx.fillText(line.text, x, y);
+            }
+          } else {
+            ctx.fillText(line.text, x, y);
+          }
+        }
+      });
+      
+      // Substitui o conteúdo da área de preview
+      previewArea.innerHTML = '';
+      previewArea.appendChild(canvas);
+    }
+
+    // Renderiza todas as etiquetas
+    function renderAll() {
+      for (let i = 1; i <= 3; i++) {
+        renderEtiqueta(i);
+      }
+    }
+
+    // Restaura valores padrão
+    function resetAll() {
+      if (confirm('Deseja restaurar todos os valores padrão? Esta ação não pode ser desfeita.')) {
+        // Restaura dados originais
+        etiquetaData[1] = [
+          { code: "320000000050100", text: "PRODUTO TESTE WIKI" },
+          { code: "310000000050130", text: "Nome do Produto" },
+          { code: "310000000050160", text: "Nome do Produto 2" },
+          { code: "3FB203000050190", text: "7890123456789" },
+          { code: "320000000050360", text: "Ref: 1234-ABC" },
+          { code: "320000000050220", text: "Grade: P" }
+        ];
+        
+        etiquetaData[2] = [
+          { code: "320000000150235", text: "Marca do Produto" },
+          { code: "310000000260270", text: "Nome do Produto" },
+          { code: "310000000360270", text: "Nome do Produto 2" },
+          { code: "3FB203000650270", text: "7890123456789" },
+          { code: "320000000780270", text: "Ref: 5678-DEF" },
+          { code: "320000000780170", text: "Grade: M" }
+        ];
+        
+        etiquetaData[3] = [
+          { code: "320000000150370", text: "Marca do Produto" },
+          { code: "310000000260410", text: "Nome do Produto" },
+          { code: "310000000360410", text: "Nome do Produto 2" },
+          { code: "3FB203000650410", text: "7890123456789" },
+          { code: "320000000780410", text: "Ref: 9012-GHI" },
+          { code: "320000000780310", text: "Grade: G" }
+        ];
+        
+        // Re-renderiza tudo
+        for (let i = 1; i <= 3; i++) {
+          renderLines(i);
+          renderEtiqueta(i);
+        }
+        
+        showCopyNotification('Valores padrão restaurados!');
+      }
+    }
+
+    // Controles de zoom
+    function zoomIn() {
+      currentScale = Math.min(currentScale + zoomStep, 2.0);
+      updateZoom();
+    }
+
+    function zoomOut() {
+      currentScale = Math.max(currentScale - zoomStep, 0.5);
+      updateZoom();
+    }
+
+    function updateZoom() {
+      document.getElementById('zoomLevel').textContent = Math.round(currentScale * 100) + '%';
+      // Aplica zoom aos canvas
+      const canvases = document.querySelectorAll('.preview-area canvas');
+      canvases.forEach(canvas => {
+        canvas.style.transform = `scale(${currentScale})`;
+      });
+    }
+
+    // Inicialização quando a página carrega
+    window.addEventListener('load', function() {
+      for (let i = 1; i <= 3; i++) {
+        renderLines(i);
+        renderEtiqueta(i);
+      }
+    });
+  </script>
+</body>
+</html>
